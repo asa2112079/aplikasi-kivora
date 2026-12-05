@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Profil - Kegiatan Selama PKL{% endblock %}
+{% block heading %}Profil{% endblock %}
+{% block content %}
+<div class="grid grid-eq">
+  <div class="card">
+    <div class="profile-head">
+      <div class="avatar">{{ user.nama_lengkap[:1]|upper }}</div>
+      <div><h2 style="margin:0">{{ user.nama_lengkap }}</h2><span style="color:var(--gray)">@{{ user.username }}</span></div>
+    </div>
+    <ul class="info-list">
+      <li><span>Nama lengkap</span><span>{{ user.nama_lengkap }}</span></li>
+      <li><span>Username</span><span>{{ user.username }}</span></li>
+      <li><span>Peran</span><span>{{ user.role|capitalize }}</span></li>
+      {% if user.role == 'siswa' %}
+      <li><span>Kelas</span><span>{{ user.kelas or '-' }}</span></li>
+      <li><span>Jurusan</span><span>{{ user.jurusan or '-' }}</span></li>
+      {% endif %}
+      <li><span>Nama sekolah</span><span>{{ user.sekolah or '-' }}</span></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2><i class="fa-solid fa-user-pen"></i> Edit Profil</h2>
+    <form method="post" action="{{ url_for('profil_edit') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-group"><label for="nama_lengkap">Nama lengkap</label>
+        <input type="text" id="nama_lengkap" name="nama_lengkap" maxlength="100" value="{{ user.nama_lengkap }}" required></div>
+      <div class="form-group"><label for="username">Username</label>
+        <input type="text" id="username" name="username" maxlength="50" value="{{ user.username }}" required></div>
+      {% if user.role == 'siswa' %}
+      <div class="row">
+        <div class="form-group"><label for="kelas">Kelas</label>
+          <input type="text" id="kelas" name="kelas" maxlength="30" value="{{ user.kelas }}"></div>
+        <div class="form-group"><label for="jurusan">Jurusan</label>
+          <input type="text" id="jurusan" name="jurusan" maxlength="100" value="{{ user.jurusan }}"></div>
+      </div>
+      {% endif %}
+      <div class="form-group"><label for="sekolah">Nama sekolah</label>
+        <input type="text" id="sekolah" name="sekolah" maxlength="150" value="{{ user.sekolah }}"></div>
+      <button class="btn btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> Simpan Profil</button>
+    </form>
+  </div>
+</div>
+
+<div class="card mt" style="max-width:560px">
+  <h2><i class="fa-solid fa-key"></i> Ganti Password</h2>
+  <form method="post" action="{{ url_for('profil_password') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    {% for fid, lbl in (('password_lama', 'Password lama'), ('password_baru', 'Password baru (minimal 6 karakter)'), ('password_ulang', 'Ulangi password baru')) %}
+    <div class="form-group">
+      <label for="{{ fid }}">{{ lbl }}</label>
+      <div class="pw-wrap">
+        <input type="password" id="{{ fid }}" name="{{ fid }}" required>
+        <button type="button" class="pw-toggle" data-target="{{ fid }}" aria-label="Tampilkan password"><i class="fa-solid fa-eye"></i></button>
+      </div>
+    </div>
+    {% endfor %}
+    <button class="btn btn-primary" type="submit"><i class="fa-solid fa-lock"></i> Ganti Password</button>
+  </form>
+</div>
+{% endblock %}

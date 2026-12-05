@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Edit Kegiatan - Kegiatan Selama PKL{% endblock %}
+{% block heading %}Edit Kegiatan{% endblock %}
+{% block content %}
+<div class="card" style="max-width:760px">
+  <h2><i class="fa-solid fa-pen-to-square"></i> Ubah Data Kegiatan</h2>
+  {% set aksi = url_for('edit_kegiatan', kid=kid) %}
+  {% include "_form_kegiatan.html" %}
+</div>
+{% endblock %}

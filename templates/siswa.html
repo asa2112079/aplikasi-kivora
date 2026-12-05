@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Data Siswa - Kegiatan Selama PKL{% endblock %}
+{% block heading %}Data Siswa{% endblock %}
+{% block content %}
+<div class="grid grid-2" style="grid-template-columns: 1fr 2fr; align-items:start">
+  <div class="card">
+    <h2><i class="fa-solid fa-user-plus"></i> Tambah Akun Siswa</h2>
+    <form method="post" action="{{ url_for('tambah_siswa') }}" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-group"><label for="nama_lengkap">Nama lengkap</label>
+        <input type="text" id="nama_lengkap" name="nama_lengkap" maxlength="100" required></div>
+      <div class="form-group"><label for="username">Username</label>
+        <input type="text" id="username" name="username" maxlength="50" required></div>
+      <div class="form-group"><label for="password">Password (min. 6 karakter)</label>
+        <div class="pw-wrap">
+          <input type="password" id="password" name="password" required>
+          <button type="button" class="pw-toggle" data-target="password" aria-label="Tampilkan password"><i class="fa-solid fa-eye"></i></button>
+        </div></div>
+      <div class="row">
+        <div class="form-group"><label for="kelas">Kelas</label><input type="text" id="kelas" name="kelas" maxlength="30"></div>
+        <div class="form-group"><label for="jurusan">Jurusan</label><input type="text" id="jurusan" name="jurusan" maxlength="100"></div>
+      </div>
+      <div class="form-group"><label for="sekolah">Nama sekolah</label><input type="text" id="sekolah" name="sekolah" maxlength="150"></div>
+      <button class="btn btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> Simpan</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2><i class="fa-solid fa-user-graduate"></i> Daftar Siswa ({{ rows|length }})</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>No</th><th>Nama</th><th>Username</th><th>Kelas / Jurusan</th><th>Kegiatan</th><th>Aksi</th></tr></thead>
+        <tbody>
+          {% for s in rows %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ s.nama_lengkap }}</strong><br><small style="color:var(--gray)">{{ s.sekolah or '-' }}</small></td>
+            <td>{{ s.username }}</td>
+            <td>{{ s.kelas or '-' }} / {{ s.jurusan or '-' }}</td>
+            <td><a href="{{ url_for('kegiatan', siswa=s.id) }}">{{ s.jml_kegiatan }} kegiatan</a></td>
+            <td>
+              <div class="actions">
+                <form method="post" action="{{ url_for('reset_password_siswa', sid=s.id) }}" data-prompt="password_baru"
+                      data-prompt-text="Masukkan password baru untuk {{ s.nama_lengkap }} (min. 6 karakter):">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="hidden" name="password_baru" value="">
+                  <button class="btn btn-outline btn-sm" type="submit" title="Reset password"><i class="fa-solid fa-key"></i></button>
+                </form>
+                <form method="post" action="{{ url_for('hapus_siswa', sid=s.id) }}"
+                      data-confirm="Hapus akun {{ s.nama_lengkap }} beserta SEMUA kegiatannya? Tindakan ini tidak bisa dibatalkan.">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <button class="btn btn-danger btn-sm" type="submit" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6"><div class="empty"><i class="fa-regular fa-folder-open"></i>Belum ada akun siswa.</div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

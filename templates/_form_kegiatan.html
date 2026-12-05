@@ -1,0 +1,37 @@
+<form method="post" id="form-kegiatan" action="{{ aksi }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="row">
+    <div class="form-group">
+      <label for="tanggal">Tanggal Kegiatan</label>
+      <input type="date" id="tanggal" name="tanggal" value="{{ data.tanggal }}" required>
+    </div>
+    <div class="form-group">
+      <label for="status">Status Kegiatan</label>
+      <select id="status" name="status" required>
+        {% for s in STATUS_LIST %}<option value="{{ s }}" {{ 'selected' if data.status == s }}>{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="form-group">
+    <label for="nama_kegiatan">Nama Kegiatan</label>
+    <input type="text" id="nama_kegiatan" name="nama_kegiatan" maxlength="150" value="{{ data.nama_kegiatan }}" placeholder="Contoh: Instalasi jaringan LAN" required>
+  </div>
+  <div class="form-group">
+    <label for="deskripsi">Deskripsi Kegiatan</label>
+    <textarea id="deskripsi" name="deskripsi" maxlength="2000" placeholder="Jelaskan kegiatan yang Anda lakukan...">{{ data.deskripsi or '' }}</textarea>
+  </div>
+  <div class="row">
+    <div class="form-group">
+      <label for="waktu_mulai">Waktu Mulai</label>
+      <input type="time" id="waktu_mulai" name="waktu_mulai" value="{{ data.waktu_mulai }}" required>
+    </div>
+    <div class="form-group">
+      <label for="waktu_selesai">Waktu Selesai</label>
+      <input type="time" id="waktu_selesai" name="waktu_selesai" value="{{ data.waktu_selesai }}" required>
+    </div>
+  </div>
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Simpan</button>
+    <a href="{{ url_for('kegiatan') }}" class="btn"><i class="fa-solid fa-xmark"></i> Batal</a>
+  </div>
+</form>

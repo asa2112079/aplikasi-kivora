@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Kegiatan Selama PKL{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  {% block body %}
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-book-open"></i></div>
+      <div class="brand-text">Kegiatan Selama PKL<small>{{ "Panel Guru" if role == "guru" else "Panel Siswa" }}</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="{{ url_for('dashboard') }}" class="{{ 'active' if halaman == 'dashboard' }}"><i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
+      <li><a href="{{ url_for('kegiatan') }}" class="{{ 'active' if halaman == 'kegiatan' }}"><i class="fa-solid fa-table-list"></i> Data Kegiatan</a></li>
+      {% if role == 'guru' %}
+      <li><a href="{{ url_for('data_siswa') }}" class="{{ 'active' if halaman == 'siswa' }}"><i class="fa-solid fa-user-graduate"></i> Data Siswa</a></li>
+      {% else %}
+      <li><a href="{{ url_for('tambah_kegiatan') }}" class="{{ 'active' if halaman == 'tambah' }}"><i class="fa-solid fa-circle-plus"></i> Tambah Kegiatan</a></li>
+      {% endif %}
+      <li><a href="{{ url_for('laporan') }}" class="{{ 'active' if halaman == 'laporan' }}"><i class="fa-solid fa-file-lines"></i> Laporan</a></li>
+      <li><a href="{{ url_for('profil') }}" class="{{ 'active' if halaman == 'profil' }}"><i class="fa-solid fa-user"></i> Profil</a></li>
+      <li class="spacer"></li>
+      <li><a href="{{ url_for('logout') }}" class="logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+    </ul>
+  </aside>
+  <div class="overlay" id="overlay"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="hamburger" id="hamburger" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+        <h1>{% block heading %}{% endblock %}</h1>
+      </div>
+      <div class="user">
+        <span class="name">{{ nama_user }} <span class="badge {{ "selesai" if role == "guru" else "berlangsung" }}">{{ role|capitalize }}</span></span>
+        <div class="avatar">{{ nama_user[:1]|upper }}</div>
+      </div>
+    </header>
+    <main class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-area">
+          {% for cat, msg in messages %}
+          <div class="alert {{ cat }}">
+            <i class="fa-solid {{ 'fa-circle-check' if cat == 'success' else 'fa-circle-exclamation' }}"></i>
+            <span>{{ msg }}</span>
+            <button class="close" type="button" aria-label="Tutup">&times;</button>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  {% endblock %}
+
+  {% block scripts %}{% endblock %}
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Login - Kegiatan Selama PKL{% endblock %}
+{% block body %}
+<div class="login-page">
+  <div class="card login-card">
+    <div class="login-logo"><i class="fa-solid fa-book-open"></i></div>
+    <h1>Kegiatan Selama PKL</h1>
+    <p class="sub">Silakan login untuk melanjutkan</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+      <div class="alert {{ cat }}">
+        <i class="fa-solid {{ 'fa-circle-check' if cat == 'success' else 'fa-circle-exclamation' }}"></i>
+        <span>{{ msg }}</span>
+      </div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="post" action="{{ url_for('login') }}" autocomplete="off">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" placeholder="Masukkan username" required autofocus>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="password" name="password" placeholder="Masukkan password" required>
+          <button type="button" class="pw-toggle" data-target="password" aria-label="Tampilkan password"><i class="fa-solid fa-eye"></i></button>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

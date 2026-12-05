@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Kegiatan Selama PKL{% endblock %}
+{% block heading %}Dashboard{% endblock %}
+{% block content %}
+{% if role == 'guru' %}
+<div class="card mt-0" style="margin-bottom:20px"><i class="fa-solid fa-user-graduate" style="color:var(--dusty)"></i>
+  Anda memantau <strong>{{ jumlah_siswa }}</strong> siswa PKL. Statistik di bawah mencakup seluruh siswa.</div>
+{% endif %}
+<div class="grid grid-4">
+  <div class="card stat"><div class="ico pink"><i class="fa-solid fa-list-check"></i></div>
+    <div><div class="num">{{ stat.total }}</div><div class="lbl">Total Kegiatan</div></div></div>
+  <div class="card stat"><div class="ico gray"><i class="fa-solid fa-calendar-day"></i></div>
+    <div><div class="num">{{ stat.hari_ini|int }}</div><div class="lbl">Kegiatan Hari Ini</div></div></div>
+  <div class="card stat"><div class="ico green"><i class="fa-solid fa-circle-check"></i></div>
+    <div><div class="num">{{ stat.selesai|int }}</div><div class="lbl">Sudah Selesai</div></div></div>
+  <div class="card stat"><div class="ico amber"><i class="fa-solid fa-spinner"></i></div>
+    <div><div class="num">{{ stat.berlangsung|int }}</div><div class="lbl">Masih Berlangsung</div></div></div>
+</div>
+
+<div class="grid grid-2 mt">
+  <div class="card">
+    <h2><i class="fa-solid fa-chart-column"></i> Aktivitas 7 Hari Terakhir</h2>
+    <canvas id="chartAktivitas" height="120"></canvas>
+  </div>
+  <div class="card datetime-card">
+    <h2 style="color:#fff"><i class="fa-regular fa-clock"></i> Tanggal &amp; Waktu</h2>
+    <div class="clock" id="clock">--:--:--</div>
+    <div class="date" id="date">&nbsp;</div>
+    <hr style="border:none;border-top:1px solid rgba(255,255,255,.35);margin:18px 0">
+    {% if role == 'guru' %}
+    <a class="btn" href="{{ url_for('data_siswa') }}"><i class="fa-solid fa-user-graduate"></i> Kelola Siswa</a>
+    {% else %}
+    <a class="btn" href="{{ url_for('tambah_kegiatan') }}"><i class="fa-solid fa-plus"></i> Tambah Kegiatan</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card mt">
+  <h2><i class="fa-solid fa-clock-rotate-left"></i> Kegiatan Terbaru</h2>
+  {% if terbaru %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Tanggal</th>{% if role == 'guru' %}<th>Siswa</th>{% endif %}<th>Kegiatan</th><th>Waktu</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for k in terbaru %}
+        <tr>
+          <td class="nowrap">{{ k.tanggal|tgl }}</td>
+          {% if role == 'guru' %}<td>{{ k.siswa }}</td>{% endif %}
+          <td><strong>{{ k.nama_kegiatan }}</strong></td>
+          <td class="nowrap">{{ k.waktu_mulai }} - {{ k.waktu_selesai }}</td>
+          <td><span class="badge {{ k.status|lower }}">{{ k.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty"><i class="fa-regular fa-folder-open"></i>Belum ada kegiatan. Yuk tambahkan kegiatan pertama Anda!</div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>window.CHART_DATA = {{ {'labels': labels, 'values': values}|tojson }};</script>
+{% endblock %}
